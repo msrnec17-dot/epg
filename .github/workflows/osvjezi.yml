@@ -1,0 +1,33 @@
+name: Osvježi EPG
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # svaki dan u 03:30 UTC (04:30 po hrvatskom zimskom vremenu)
+  workflow_dispatch:        # omogućuje ručno pokretanje gumbom "Run workflow"
+
+permissions:
+  contents: write
+
+jobs:
+  osvjezi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Preuzmi i spoji vodiče (HR, RS, BA)
+        run: python3 epg_spoji.py izlaz hr rs ba
+
+      - name: Objavi na granu "podaci" (uvijek samo jedan commit)
+        run: |
+          cd izlaz
+          rm -rf kesa epg_hr_rs_ba.xml
+          git init -q -b podaci
+          git config user.name "epg-bot"
+          git config user.email "epg-bot@users.noreply.github.com"
+          git add epg_hr_rs_ba.xml.gz
+          git commit -q -m "EPG $(date -u +%F)"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" podaci
