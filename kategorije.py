@@ -71,7 +71,8 @@ for r in rows:
     k = kategorija(r['tvg-id'], r['name'])
     drz = {'hr':'Hrvatska','rs':'Srbija','bh':'BiH'}.get(r['tvg-id'].rsplit('.',1)[-1], '')
     out.append((red[k], k, r['name'].split(' - ',1)[-1], r['tvg-id'], drz, r['logo_url']))
-out.sort(key=lambda x:(x[0], x[2].lower()))
+drz_red = {'Hrvatska':0,'Srbija':1,'BiH':2}
+out.sort(key=lambda x:(x[0], drz_red.get(x[4],3), x[2].lower()))
 with open(dst, 'w', encoding='utf-8-sig', newline='') as f:
     w = csv.writer(f); w.writerow(['kategorija','naziv','tvg-id','izvor','logo_url'])
     for o in out: w.writerow(o[1:])

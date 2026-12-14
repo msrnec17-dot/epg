@@ -24,10 +24,10 @@ jobs:
       - name: Objavi na granu "podaci" (uvijek samo jedan commit)
         run: |
           cd izlaz
-          rm -rf kesa epg_hr_rs_ba.xml
+          rm -rf kesa
           git init -q -b podaci
           git config user.name "epg-bot"
           git config user.email "epg-bot@users.noreply.github.com"
-          git add epg_hr_rs_ba.xml.gz
+          git add epg_hr_rs_ba.xml epg_hr_rs_ba.xml.gz
           git commit -q -m "EPG $(date -u +%F)"
           git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" podaci

@@ -90,7 +90,9 @@ def main():
         "generator-info-name": "epg_spoji.py",
         "source-info-name": "iptv-epg.org (" + ",".join(koristeno) + ")",
     })
-    for cid in sorted(kanali, key=lambda i: (kanali[i].findtext("display-name") or i).lower()):
+    redoslijed = {"hr": 0, "rs": 1, "bh": 2}  # prvo hrvatski, pa srpski, pa bosanski kanali
+    for cid in sorted(kanali, key=lambda i: (redoslijed.get(i.rsplit(".", 1)[-1], 3),
+                                             (kanali[i].findtext("display-name") or i).lower())):
         tv.append(kanali[cid])
     for kljuc in sorted(programi):
         tv.append(programi[kljuc])
